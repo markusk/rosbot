@@ -4,18 +4,9 @@
 
 This package contains ROS 2 nodes for a four-motor omniwheel robot running on a Raspberry Pi.
 
-## ROS 2 migration status
+## Package scope
 
-The active package is `ROS/colcon_workspace/src/rosbot`. The directory `ROS/rosbot.old__TMP!__migrating_to_ros2_!` is a legacy ROS 1 reference and is not built or installed by colcon. ROS 1 `rospy` nodes, XML launch files, and the custom `Motor.srv` were not copied into the ROS 2 package.
-
-| Legacy functionality | ROS 2 status |
-| --- | --- |
-| Keyboard control and `cmd_vel` motor control | Existing `TeleopKeyboardNode` and `MotorControllerNode` are the current implementation. |
-| Xbox/D-pad joystick input | Migrated to `TeleopJoystickNode`, publishing `cmd_vel` from validated `sensor_msgs/Joy` axes/buttons. |
-| ROS 1 motor services | Not migrated: both old service servers are logging/placeholders, and the ROS 2 motor node uses PWM directly. |
-| Robot odometry and battery | Not migrated: legacy odometry is an incomplete prototype and battery code is a standalone SDK script, not a ROS publisher. They require confirmed hardware, SDK, and frame/units behavior before a safe ROS 2 port. |
-| GPIO LED test | `LEDPWMNode` is retained as a standalone hardware smoke test and is not part of normal robot control. |
-| Empty heading driver and print-only keyboard listener | No independent functionality to migrate. |
+The active ROS 2 package provides keyboard and optional joystick teleoperation, command arbitration, and direct L298N motor control through PWM. It also includes optional launch support for a Raspberry Pi camera and Hokuyo laser scanner. Odometry and encoder feedback are not implemented; adding them requires confirmed hardware, units, and coordinate frames. `LEDPWMNode` is a standalone GPIO smoke test, not part of normal robot control.
 
 Motor GPIO access remains restricted to the host whose hostname is exactly `rosbot`; other hosts use simulation/no hardware access. The joystick device node is for Linux with a connected gamepad. On a Mac, publish test velocity commands to `/keyboard_cmd_vel` or `/joystick_cmd_vel`; do not enable the Linux joystick device node without a supported Linux device.
 
@@ -254,7 +245,6 @@ These features are possible future extensions and require suitable hardware as w
 - Wheel-speed feedback using encoders
 - Odometry for position and orientation
 - PID control for wheel speed
-- Battery status as a ROS topic is out of scope because the robot is powered by a power bank
 
 ## Troubleshooting
 

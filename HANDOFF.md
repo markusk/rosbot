@@ -2,7 +2,7 @@
 
 ## Current State
 
-The active ROS 2 Jazzy package is `ROS/colcon_workspace/src/rosbot`. It provides motor control using gpiozero, keyboard and joystick teleoperation, command arbitration, and a command-velocity watchdog. Optional launch support is available for a Raspberry Pi camera through `camera_ros` and a Hokuyo scanner through `urg_node`. The ROS 1 directory is an archive and is not part of the active colcon build.
+The active ROS 2 Jazzy package is `ROS/colcon_workspace/src/rosbot`. It provides motor control using gpiozero, keyboard and joystick teleoperation, command arbitration, and a command-velocity watchdog. Optional launch support is available for a Raspberry Pi camera through `camera_ros` and a Hokuyo scanner through `urg_node`.
 
 The repository's main README includes the Raspberry Pi GPIO pinout and L298N wiring diagrams. The package README is in English and documents package behavior and usage.
 
@@ -21,7 +21,6 @@ The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot
 - `ROS/colcon_workspace/src/rosbot/config/teleop.yaml`: package template for keyboard ROS parameters. The launch prefers `~/.config/rosbot/teleop.yaml` when present and accepts `teleop_config:=/path/to/file`; changing an external config does not require rebuilding.
 - `circuit/GPIO-Pinout-Diagram.png`: Raspberry Pi GPIO wiring diagram.
 - `circuit/L298N Motor Controller.png`: L298N module and motor wiring diagram.
-- `ROS/rosbot.old__TMP!__migrating_to_ros2_!/`: archived ROS 1 implementation; its ROS 1 launch and service files are not active ROS 2 components.
 
 ## Remaining Work
 
@@ -29,7 +28,6 @@ The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot
 - Verify joystick direction mapping and stop behavior if joystick control will be used.
 - Verify the installed camera module and libcamera compatibility, Hokuyo serial path and baud rate, and measure the base-to-laser transform before using those optional devices.
 - Encoder feedback, odometry, and PID speed control are not implemented in the active ROS 2 package. Revisit these after confirming the required hardware, units, and coordinate frames.
-- Battery-state publishing is out of scope because the robot is powered by a power bank.
 
 ## Git / Working Tree
 

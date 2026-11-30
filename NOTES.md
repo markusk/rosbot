@@ -13,7 +13,6 @@ ROS 2 control software for a four-wheel omniwheel robot running on a Raspberry P
 - `LEDPWMNode.py` is retained as a standalone ROS hardware smoke test, not as part of the robot motor GPIO mapping. Its test output pin GPIO 18 is shared with the rear-left motor enable and must not be driven while the L298N motor node is active.
 - `launch/rosbot_launch.py` starts the motor controller, teleoperation arbitrator, and keyboard node; joystick, CSI/libcamera camera, and USB-serial Hokuyo support are optional and default off. Camera and laser drivers start only on hostname `rosbot`; `LEDPWMNode.py` is not included in the main launch.
 - Motor GPIO access is guarded by `self.hostname == 'rosbot'`; other hostnames use simulation/no hardware access.
-- `ROS/rosbot.old__TMP!__migrating_to_ros2_!/` is a ROS 1 reference archive, not the active colcon package.
 
 ## Conventions and Decisions
 
@@ -21,8 +20,8 @@ ROS 2 control software for a four-wheel omniwheel robot running on a Raspberry P
 - ROS interfaces use `geometry_msgs/Twist` for velocity commands and `sensor_msgs/Joy` for joystick input.
 - Preserve hostname-based hardware gating so development on non-robot machines does not access GPIO hardware.
 - Source comments, documentation, and commit messages should be in English.
-- The legacy ROS 1 motor services were not ported: the archived servers are placeholders and current ROS 2 motor control uses direct PWM.
-- The legacy odometry code has no ROS 2 counterpart; its archived implementation is an incomplete prototype. Battery-state publishing is out of scope because the robot is powered by a power bank.
+- ROS 2 motor control uses direct PWM through the L298N motor drivers.
+- The legacy odometry code has no ROS 2 counterpart; its archived implementation is an incomplete prototype.
 - The global `README.md` contains the Raspberry Pi GPIO pinout and L298N wiring diagrams. The package README is also in English.
 
 ## Verified on the Robot
@@ -34,4 +33,4 @@ ROS 2 control software for a four-wheel omniwheel robot running on a Raspberry P
 
 - The successful physical movement test covers keyboard teleoperation. Joystick direction mapping and stop behavior, camera and laser operation, and physical watchdog behavior still need separate validation if those features are used.
 - The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot. Automated package test execution on that device has not been confirmed.
-- Encoder feedback, odometry, and PID speed control are not implemented in the active ROS 2 package. Hardware, units, and coordinate frames need confirmation before implementation. Battery-state publishing is not planned because the robot is powered by a power bank.
+- Encoder feedback, odometry, and PID speed control are not implemented in the active ROS 2 package. Hardware, units, and coordinate frames need confirmation before implementation.
