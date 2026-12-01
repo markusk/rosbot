@@ -8,7 +8,7 @@ The repository's main README includes the Raspberry Pi GPIO pinout and L298N wir
 
 Before the recent speed-ramp and dual-input changes, keyboard teleoperation was confirmed on the Raspberry Pi in all tested directions. The bindings are W/A/S/D for cardinal movement, Q/E/Y/C for diagonals on a German QWERTZ keyboard, and J/L for rotation. Direction command signs were adapted to the actual wiring and observed physical directions. Both L298N modules' input and enable GPIO connections were checked against the diagrams; their enable jumpers are removed for PWM control. The latest untested changes add configurable speed ramps, local `evdev` key-release handling, and an SSH-compatible terminal fallback that stops after a configurable key-repeat timeout (0.3 seconds, accepted by the project owner). The confirmed Cherry keyboard's stable `/dev/input/by-id/usb-Cherry_GmbH_CHERRY_Wired_Keyboard-event-kbd` path is configured in the package template. A new untested launch change reads `~/.config/rosbot/teleop.yaml` when present, otherwise the package template; this launch change requires one rebuild on the Pi, after which external YAML edits only require restarting the launch.
 
-The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot. Automated package test execution on that device has not been confirmed. Camera and Hokuyo hardware operation and the physical command watchdog remain unverified.
+The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot. The project owner confirmed on hardware that the motor watchdog stops the robot when velocity commands stop arriving. Automated package test execution on that device has not been confirmed. Camera and Hokuyo hardware operation remain unverified. The ordered Bluetooth controller has not yet been paired or tested.
 
 ## Relevant Files
 
@@ -24,11 +24,10 @@ The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot
 
 ## Remaining Work
 
-- If further hardware validation is needed, test the `cmd_vel_timeout` stop/recovery behavior on the robot. It is a software fallback, not a physical emergency stop.
-- Verify joystick direction mapping and stop behavior if joystick control will be used.
+- A CHEREEKI Bluetooth PS4-style controller (Amazon ASIN `B0CBR9BMHY`) has been ordered for joystick testing. Pair it directly with the Raspberry Pi 5 using `bluetoothctl` (no router is required), then launch with `joystick_enabled:=true joy_device_id:=0`. Verify device discovery, `/joy` axes/buttons, direction mapping, and stop behavior; the configured axis/button indices may need adjustment. Perform initial tests with the wheels raised.
 - Verify the installed camera module and libcamera compatibility, Hokuyo serial path and baud rate, and measure the base-to-laser transform before using those optional devices.
 - Encoder feedback, odometry, and PID speed control are not implemented in the active ROS 2 package. Revisit these after confirming the required hardware, units, and coordinate frames.
 
 ## Git / Working Tree
 
-At the time of this handoff, `HEAD` and `origin/master` are both at `c2da422` (`updated teleop keyboard layout togerman QWERTZ`). The only untracked files observed are `circuit/GPIO-Pinout-Diagram.af` and `circuit/L298N Motor Controller.af`; they were not changed as part of this handoff update.
+The `.af` source files previously reported as untracked have been removed from the project; no `.af` files remain. The repository is at `4e2fbc6` (`Removed ros1 arhived stuff completely`). `HANDOFF.md` and `NOTES.md` currently contain uncommitted documentation updates.

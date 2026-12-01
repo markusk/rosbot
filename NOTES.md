@@ -31,6 +31,6 @@ ROS 2 control software for a four-wheel omniwheel robot running on a Raspberry P
 
 ## Known Technical Limitations and Remaining Validation
 
-- The successful physical movement test covers keyboard teleoperation. Joystick direction mapping and stop behavior, camera and laser operation, and physical watchdog behavior still need separate validation if those features are used.
+- Keyboard teleoperation and the `cmd_vel` watchdog have been verified on the Raspberry Pi 5 robot; the watchdog stops the robot when velocity commands stop arriving. Joystick direction mapping and stop behavior, camera, and laser operation still need separate validation if those features are used.
 - The ROS 2 package has been built successfully on the actual Raspberry Pi 5 robot. Automated package test execution on that device has not been confirmed.
 - Encoder feedback, odometry, and PID speed control are not implemented in the active ROS 2 package. Hardware, units, and coordinate frames need confirmation before implementation.
