@@ -263,7 +263,8 @@ class MotorControllerNode(Node):
     def destroy_node(self):
         """Clean up motor channels."""
         if self.hostname == 'rosbot':
-            self.get_logger().info('Stopping motors and shutting down...')
+            if self.context.ok():
+                self.get_logger().info('Stopping motors and shutting down...')
             for motor in self.motors:
                 motor.close()
         super().destroy_node()
@@ -279,7 +280,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

@@ -415,7 +415,8 @@ class TeleopKeyboardNode(Node):
             self.get_logger().error(
                 f'Keyboard teleoperation failed: {error}')
         finally:
-            self.publish_twist()
+            if self.context.ok():
+                self.publish_twist()
             if self.terminal_settings is not None and self.terminal_input:
                 termios.tcsetattr(
                     self.terminal_input.fileno(),
@@ -438,7 +439,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

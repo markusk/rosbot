@@ -80,9 +80,11 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        node.publisher.publish(Twist())
+        if node.context.ok():
+            node.publisher.publish(Twist())
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':
