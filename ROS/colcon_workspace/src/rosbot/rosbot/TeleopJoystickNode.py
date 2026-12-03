@@ -4,6 +4,7 @@
 from geometry_msgs.msg import Twist
 import rclpy
 from rclpy.node import Node
+from rclpy.parameter import Parameter
 from sensor_msgs.msg import Joy
 from std_msgs.msg import Bool
 
@@ -14,8 +15,10 @@ class TeleopJoystickNode(Node):
     def __init__(self):
         """Initialize joystick mappings, parameters, and ROS endpoints."""
         super().__init__('TeleopJoystickNode')
-        self.declare_parameter('linear_speed')
-        self.declare_parameter('angular_speed')
+        self.declare_parameter(
+            'linear_speed', Parameter.Type.DOUBLE)
+        self.declare_parameter(
+            'angular_speed', Parameter.Type.DOUBLE)
         self.declare_parameter('forward_axis', 1)
         self.declare_parameter('alternate_forward_axis', 7)
         self.declare_parameter('lateral_axis', 0)
