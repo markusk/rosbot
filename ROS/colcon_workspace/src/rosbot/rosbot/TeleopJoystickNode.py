@@ -18,7 +18,9 @@ class TeleopJoystickNode(Node):
         self.declare_parameter('angular_speed', 1.0)
         self.declare_parameter('forward_axis', 1)
         self.declare_parameter('alternate_forward_axis', 7)
-        self.declare_parameter('turn_axis', 0)
+        self.declare_parameter('lateral_axis', 0)
+        self.declare_parameter('alternate_lateral_axis', 6)
+        self.declare_parameter('turn_axis', 3)
         self.declare_parameter('alternate_turn_axis', 6)
         self.declare_parameter('stop_button', 10)
         self.declare_parameter('alternate_stop_button', 1)
@@ -27,6 +29,10 @@ class TeleopJoystickNode(Node):
         self.forward_axes = (
             int(self.get_parameter('forward_axis').value),
             int(self.get_parameter('alternate_forward_axis').value),
+        )
+        self.lateral_axes = (
+            int(self.get_parameter('lateral_axis').value),
+            int(self.get_parameter('alternate_lateral_axis').value),
         )
         self.turn_axes = (
             int(self.get_parameter('turn_axis').value),
@@ -72,6 +78,9 @@ class TeleopJoystickNode(Node):
         twist = Twist()
         twist.linear.x = (
             self._mapped_axis_value(msg.axes, self.forward_axes)
+            * self.linear_speed)
+        twist.linear.y = (
+            self._mapped_axis_value(msg.axes, self.lateral_axes)
             * self.linear_speed)
         twist.angular.z = (
             self._mapped_axis_value(msg.axes, self.turn_axes)
