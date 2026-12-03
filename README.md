@@ -141,7 +141,7 @@ cp ~/rosbot/desktop/rosbot-gamepad.desktop ~/.local/share/applications/
 chmod +x ~/.local/share/applications/rosbot-gamepad.desktop
 ```
 
-The launcher opens a terminal so ROS messages and errors remain visible. Select **Rosbot Gamepad Control** from the applications menu; to pin it to the Ubuntu dock, right-click the running application's icon and choose **Add to Favorites**. The gamepad must already be paired/connected. This launcher uses joystick device ID 0; adjust it in `scripts/rosbot-gamepad` if needed.
+The launcher opens a terminal so ROS messages and errors remain visible. After a clean shutdown (for example, pressing OPTIONS), the terminal closes automatically. If launch exits with an error, the terminal stays open and waits for Enter so the message can be read. Select **Rosbot Gamepad Control** from the applications menu; to pin it to the Ubuntu dock, right-click the running application's icon and choose **Add to Favorites**. The gamepad must already be paired/connected. This launcher uses joystick device ID 0; adjust it in `scripts/rosbot-gamepad` if needed.
 
 ## Raspberry Pi 5 and L298N pin assignments
 

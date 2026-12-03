@@ -24,12 +24,13 @@ ros2 launch rosbot rosbot_launch.py \
     joy_device_id:=0
 status=$?
 
-echo
 if [ "$status" -eq 0 ]; then
     echo 'Rosbot gamepad launch exited cleanly.'
-else
-    echo "ERROR: Rosbot gamepad launch exited with status $status."
-    echo 'Check the error messages above. The launch option may require rebuilding.'
+    exit 0
 fi
+
+echo
+echo "ERROR: Rosbot gamepad launch exited with status $status."
+echo 'Check the error messages above. The launch option may require rebuilding.'
 pause_before_exit
 exit "$status"
