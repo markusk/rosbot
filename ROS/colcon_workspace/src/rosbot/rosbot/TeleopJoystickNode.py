@@ -21,7 +21,7 @@ class TeleopJoystickNode(Node):
         self.declare_parameter('lateral_axis', 0)
         self.declare_parameter('alternate_lateral_axis', 6)
         self.declare_parameter('turn_axis', 3)
-        self.declare_parameter('alternate_turn_axis', 6)
+        self.declare_parameter('alternate_turn_axis', -1)
         self.declare_parameter('stop_button', 10)
         self.declare_parameter('alternate_stop_button', 1)
         self.linear_speed = float(self.get_parameter('linear_speed').value)

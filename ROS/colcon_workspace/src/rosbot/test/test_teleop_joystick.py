@@ -30,6 +30,14 @@ def test_chereeki_axis_values_match_verified_robot_directions():
         [0.0, 0.0, 0.0, -1.0], (3, 6)) == 1.0
 
 
+def test_dpad_lateral_axis_does_not_trigger_rotation():
+    """Use D-pad axis 6 for strafing without adding a turn command."""
+    axes = [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0]
+
+    assert TeleopJoystickNode._mapped_axis_value(axes, (0, 6)) == -1.0
+    assert TeleopJoystickNode._mapped_axis_value(axes, (3, -1)) == 0.0
+
+
 def test_neutral_chereeki_trigger_axis_does_not_request_motion():
     """Ignore the trigger axis that rests at full scale on this pad."""
     assert TeleopJoystickNode._axis_value(
