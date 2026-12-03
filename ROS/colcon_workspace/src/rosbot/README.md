@@ -124,7 +124,7 @@ gpiozero does not require a separate GPIO daemon. The keyboard node uses `evdev`
 sudo usermod -aG input "$USER"
 ```
 
-Input device permissions vary by Linux installation. List stable keyboard device paths with `ls -l /dev/input/by-id/`. The supplied configuration uses the Cherry keyboard's stable `event-kbd` path. Update `input_device` in `config/teleop.yaml` if your keyboard has a different path. Set it to an empty string to let the node search for a keyboard automatically.
+Input device permissions vary by Linux installation. List stable keyboard device paths with `ls -l /dev/input/by-id/`. The supplied configuration uses the Cherry keyboard's stable `event-kbd` path. Update `input_device` in `config/teleop.yaml` if your keyboard has a different path. In `auto` mode, an unavailable configured device path triggers a warning and the node searches for another keyboard before falling back to the controlling terminal. Set `input_device` to an empty string to search automatically from the start.
 
 ### Build
 

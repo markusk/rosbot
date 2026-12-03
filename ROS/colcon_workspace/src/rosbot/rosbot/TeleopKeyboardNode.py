@@ -135,10 +135,11 @@ class TeleopKeyboardNode(Node):
             f'vy={self.current_linear_y:.2f}, '
             f'w={self.current_angular_z:.2f}')
 
-    def open_input_device(self):
-        """Open the configured keyboard or find a usable keyboard device."""
-        if self.input_device_path:
-            self.input_device = InputDevice(self.input_device_path)
+    def open_input_device(self, device_path=None):
+        """Open a specific keyboard or find a usable keyboard device."""
+        configured_path = device_path or self.input_device_path
+        if configured_path:
+            self.input_device = InputDevice(configured_path)
             self.get_logger().info(
                 f'Using configured keyboard: '
                 f'{self.input_device.path} ({self.input_device.name})')
@@ -319,22 +320,39 @@ class TeleopKeyboardNode(Node):
     def resolve_input_mode(self):
         """Choose evdev locally or terminal input in SSH sessions."""
         if self.input_mode != 'auto':
+            if self.input_mode == 'evdev':
+                self.open_input_device()
             return self.input_mode
         if any(os.environ.get(name) for name in (
             'SSH_CONNECTION', 'SSH_TTY', 'SSH_CLIENT'
         )):
             return 'terminal'
+
+        if self.input_device_path:
+            try:
+                self.open_input_device()
+                return 'evdev'
+            except OSError as error:
+                self.get_logger().warning(
+                    f'Configured keyboard {self.input_device_path} is '
+                    f'unavailable ({error}); searching for another keyboard')
+                self.input_device_path = ''
+
         try:
             self.open_input_device()
             return 'evdev'
         except (OSError, RuntimeError) as error:
-            if sys.stdin.isatty():
-                self.get_logger().warning(
-                    f'Cannot use evdev keyboard ({error}); '
-                    'falling back to terminal input')
-                return 'terminal'
-            raise RuntimeError(
-                f'Cannot use evdev keyboard ({error}) and stdin is not a TTY')
+            try:
+                terminal = open('/dev/tty', 'rb', buffering=0)
+                terminal.close()
+            except OSError as terminal_error:
+                raise RuntimeError(
+                    f'Cannot use evdev keyboard ({error}) and cannot open '
+                    f'the controlling terminal ({terminal_error})') from error
+            self.get_logger().warning(
+                f'Cannot use evdev keyboard ({error}); '
+                'falling back to terminal input')
+            return 'terminal'
 
     def run_evdev(self):
         """Read key-down/up events and publish until input ends."""
