@@ -64,13 +64,13 @@ def generate_launch_description():
         RegisterEventHandler(
             OnProcessExit(
                 target_action=keyboard_node,
-                condition=IfCondition(keyboard_enabled),
                 on_exit=[
                     EmitEvent(
                         event=Shutdown(
                             reason='Keyboard teleoperation exited')),
                 ],
             ),
+            condition=IfCondition(keyboard_enabled),
         ),
         Node(
             package='rosbot',
