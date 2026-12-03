@@ -88,6 +88,7 @@ def generate_launch_description():
             name='teleop_joystick',
             condition=IfCondition(joystick_enabled),
             output='screen',
+            parameters=[teleop_config],
         ),
         Node(
             package='joy',
