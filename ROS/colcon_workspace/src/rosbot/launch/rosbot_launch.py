@@ -46,6 +46,14 @@ def generate_launch_description():
         condition=IfCondition(keyboard_enabled),
         parameters=[teleop_config],
     )
+    joystick_node = Node(
+        package='rosbot',
+        executable='TeleopJoystickNode',
+        name='teleop_joystick',
+        condition=IfCondition(joystick_enabled),
+        output='screen',
+        parameters=[teleop_config],
+    )
     nodes = [
         DeclareLaunchArgument('keyboard_enabled', default_value='true'),
         DeclareLaunchArgument('joystick_enabled', default_value='false'),
@@ -72,6 +80,17 @@ def generate_launch_description():
             ),
             condition=IfCondition(keyboard_enabled),
         ),
+        RegisterEventHandler(
+            OnProcessExit(
+                target_action=joystick_node,
+                on_exit=[
+                    EmitEvent(
+                        event=Shutdown(
+                            reason='Joystick teleoperation exited')),
+                ],
+            ),
+            condition=IfCondition(joystick_enabled),
+        ),
         Node(
             package='rosbot',
             executable='MotorControllerNode',
@@ -86,14 +105,7 @@ def generate_launch_description():
             output='screen',
         ),
         keyboard_node,
-        Node(
-            package='rosbot',
-            executable='TeleopJoystickNode',
-            name='teleop_joystick',
-            condition=IfCondition(joystick_enabled),
-            output='screen',
-            parameters=[teleop_config],
-        ),
+        joystick_node,
         Node(
             package='joy',
             executable='joy_node',
