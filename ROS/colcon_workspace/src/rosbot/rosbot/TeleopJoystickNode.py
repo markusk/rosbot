@@ -16,9 +16,9 @@ class TeleopJoystickNode(Node):
         super().__init__('TeleopJoystickNode')
         self.declare_parameter('linear_speed', 0.5)
         self.declare_parameter('angular_speed', 1.0)
-        self.declare_parameter('forward_axis', 5)
+        self.declare_parameter('forward_axis', 1)
         self.declare_parameter('alternate_forward_axis', 7)
-        self.declare_parameter('turn_axis', 4)
+        self.declare_parameter('turn_axis', 0)
         self.declare_parameter('alternate_turn_axis', 6)
         self.declare_parameter('stop_button', 10)
         self.declare_parameter('alternate_stop_button', 1)
@@ -53,6 +53,11 @@ class TeleopJoystickNode(Node):
         return 0.0
 
     @staticmethod
+    def _mapped_axis_value(axes, indices):
+        """Invert a joystick axis to match the robot's verified controls."""
+        return -TeleopJoystickNode._axis_value(axes, indices)
+
+    @staticmethod
     def _button_pressed(buttons, indices):
         """Return whether any configured button is pressed."""
         return any(0 <= index < len(buttons) and buttons[index] for index in indices)
@@ -66,9 +71,11 @@ class TeleopJoystickNode(Node):
 
         twist = Twist()
         twist.linear.x = (
-            self._axis_value(msg.axes, self.forward_axes) * self.linear_speed)
+            self._mapped_axis_value(msg.axes, self.forward_axes)
+            * self.linear_speed)
         twist.angular.z = (
-            self._axis_value(msg.axes, self.turn_axes) * self.angular_speed)
+            self._mapped_axis_value(msg.axes, self.turn_axes)
+            * self.angular_speed)
         self.publisher.publish(twist)
 
 

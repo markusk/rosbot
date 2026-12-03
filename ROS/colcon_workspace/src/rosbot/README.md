@@ -107,7 +107,7 @@ Standalone ROS 2 GPIO smoke test for the LED PWM hardware. It is deliberately ex
 
 ### 4. TeleopJoystickNode
 
-Consumes `sensor_msgs/Joy` on `/joy` and publishes `geometry_msgs/Twist` on `/cmd_vel`. The default mapping supports the legacy controller axes 5/7 for forward/backward, axes 4/6 for turning, and buttons 10/1 for stop. Axis and button indices plus speeds are ROS parameters, and short or differently sized joystick messages are handled without indexing errors.
+Consumes `sensor_msgs/Joy` on `/joy` and publishes `geometry_msgs/Twist` on `/cmd_vel`. The default mapping is configured for the tested CHEREEKI PS4-style controller: axis 1 controls forward/backward, axis 0 controls turning, and buttons 10/1 stop. Its neutral trigger axis 5 is deliberately not used for driving. Raw stick signs are inverted to match the verified keyboard directions. Axis/button indices and speeds are ROS parameters, and short or differently sized joystick messages are handled without indexing errors.
 
 ## Installation
 

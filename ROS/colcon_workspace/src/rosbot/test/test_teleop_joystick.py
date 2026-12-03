@@ -14,6 +14,24 @@ def test_axis_value_ignores_missing_and_deadzone_values():
     assert TeleopJoystickNode._axis_value([0.4], (0, 3)) == 0.0
 
 
+def test_chereeki_axis_values_match_verified_robot_directions():
+    """Invert the reported stick values to match keyboard directions."""
+    assert TeleopJoystickNode._mapped_axis_value(
+        [0.0, 1.0], (1, 7)) == -1.0
+    assert TeleopJoystickNode._mapped_axis_value(
+        [0.0, -1.0], (1, 7)) == 1.0
+    assert TeleopJoystickNode._mapped_axis_value(
+        [1.0], (0, 6)) == -1.0
+    assert TeleopJoystickNode._mapped_axis_value(
+        [-1.0], (0, 6)) == 1.0
+
+
+def test_neutral_chereeki_trigger_axis_does_not_request_motion():
+    """Ignore the trigger axis that rests at full scale on this pad."""
+    assert TeleopJoystickNode._axis_value(
+        [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0], (1, 7)) == 0.0
+
+
 def test_button_pressed_supports_alternate_stop_button():
     """Recognize either configured stop button."""
     assert TeleopJoystickNode._button_pressed([0, 1], (10, 1))
