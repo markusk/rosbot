@@ -1,16 +1,35 @@
 #!/usr/bin/env bash
-set -e
 
-source /opt/ros/jazzy/setup.bash
-source "$HOME/rosbot/ROS/colcon_workspace/install/setup.bash"
+pause_before_exit() {
+    echo
+    read -r -p 'Press Enter to close this window...'
+}
+
+if ! source /opt/ros/jazzy/setup.bash; then
+    echo 'ERROR: Could not load the ROS 2 Jazzy environment.'
+    pause_before_exit
+    exit 1
+fi
+
+if ! source "$HOME/rosbot/ROS/colcon_workspace/install/setup.bash"; then
+    echo 'ERROR: Could not load the rosbot workspace environment.'
+    echo 'Build the workspace and check that ~/rosbot is the correct path.'
+    pause_before_exit
+    exit 1
+fi
 
 ros2 launch rosbot rosbot_launch.py \
     keyboard_enabled:=false \
     joystick_enabled:=true \
     joy_device_id:=0
-
 status=$?
+
 echo
-echo "Rosbot launcher exited with status $status."
-read -r -p 'Press Enter to close this window...'
+if [ "$status" -eq 0 ]; then
+    echo 'Rosbot gamepad launch exited cleanly.'
+else
+    echo "ERROR: Rosbot gamepad launch exited with status $status."
+    echo 'Check the error messages above. The launch option may require rebuilding.'
+fi
+pause_before_exit
 exit "$status"
