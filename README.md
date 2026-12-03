@@ -101,10 +101,11 @@ This starts the motor controller, command arbitrator, and keyboard teleoperation
 
 ### Start with optional devices
 
-Add launch arguments to the same command when you want to use an optional device:
+Add launch arguments to the same command when you want to use an optional device. To run without a local keyboard and use only the gamepad, pass `keyboard_enabled:=false`:
 
 ```bash
 ros2 launch rosbot rosbot_launch.py joystick_enabled:=true joy_device_id:=0
+ros2 launch rosbot rosbot_launch.py keyboard_enabled:=false joystick_enabled:=true joy_device_id:=0
 ros2 launch rosbot rosbot_launch.py camera_enabled:=true
 ros2 launch rosbot rosbot_launch.py laser_enabled:=true
 ```
@@ -128,6 +129,19 @@ source install/setup.bash
 ```
 
 If `package.xml` dependencies changed, run `rosdep install --from-paths src --ignore-src -r -y` before building.
+
+## Ubuntu desktop gamepad launcher
+
+The repository includes `scripts/rosbot-gamepad` and `desktop/rosbot-gamepad.desktop` for starting motor control and gamepad teleoperation without a keyboard. The launch argument `keyboard_enabled:=false` prevents a missing keyboard from shutting down the application; joystick and motor-controller nodes still start. On the Raspberry Pi, install the desktop icon after building the package:
+
+```bash
+chmod +x ~/rosbot/scripts/rosbot-gamepad
+mkdir -p ~/.local/share/applications
+cp ~/rosbot/desktop/rosbot-gamepad.desktop ~/.local/share/applications/
+chmod +x ~/.local/share/applications/rosbot-gamepad.desktop
+```
+
+The launcher opens a terminal so ROS messages and errors remain visible. Select **Rosbot Gamepad Control** from the applications menu; to pin it to the Ubuntu dock, right-click the running application's icon and choose **Add to Favorites**. The gamepad must already be paired/connected. This launcher uses joystick device ID 0; adjust it in `scripts/rosbot-gamepad` if needed.
 
 ## Raspberry Pi 5 and L298N pin assignments
 

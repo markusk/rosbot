@@ -29,6 +29,7 @@ def generate_launch_description():
         else package_teleop_config
     )
     teleop_config = LaunchConfiguration('teleop_config')
+    keyboard_enabled = LaunchConfiguration('keyboard_enabled')
     joystick_enabled = LaunchConfiguration('joystick_enabled')
     joy_device_id = LaunchConfiguration('joy_device_id')
     camera_enabled = LaunchConfiguration('camera_enabled')
@@ -42,9 +43,11 @@ def generate_launch_description():
         name='teleop_keyboard',
         output='screen',
         emulate_tty=True,
+        condition=IfCondition(keyboard_enabled),
         parameters=[teleop_config],
     )
     nodes = [
+        DeclareLaunchArgument('keyboard_enabled', default_value='true'),
         DeclareLaunchArgument('joystick_enabled', default_value='false'),
         DeclareLaunchArgument('joy_device_id', default_value='0'),
         DeclareLaunchArgument('camera_enabled', default_value='false'),
@@ -55,12 +58,13 @@ def generate_launch_description():
             'teleop_config', default_value=default_teleop_config,
             description=(
                 'Path to the ROS parameter YAML file for keyboard '
-                'teleoperation'),
+                'and joystick teleoperation'),
         ),
-        LogInfo(msg=['Keyboard teleoperation config: ', teleop_config]),
+        LogInfo(msg=['Teleoperation config: ', teleop_config]),
         RegisterEventHandler(
             OnProcessExit(
                 target_action=keyboard_node,
+                condition=IfCondition(keyboard_enabled),
                 on_exit=[
                     EmitEvent(
                         event=Shutdown(

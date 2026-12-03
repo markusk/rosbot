@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -e
+
+source /opt/ros/jazzy/setup.bash
+source "$HOME/rosbot/ROS/colcon_workspace/install/setup.bash"
+
+ros2 launch rosbot rosbot_launch.py \
+    keyboard_enabled:=false \
+    joystick_enabled:=true \
+    joy_device_id:=0
+
+status=$?
+echo
+echo "Rosbot launcher exited with status $status."
+read -r -p 'Press Enter to close this window...'
+exit "$status"
