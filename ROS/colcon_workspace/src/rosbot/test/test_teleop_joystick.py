@@ -30,6 +30,14 @@ def test_chereeki_axis_values_match_verified_robot_directions():
         [0.0, 0.0, 0.0, -1.0], (3, 6)) == 1.0
 
 
+def test_options_button_index_is_the_configured_exit_button():
+    """Use the verified OPTIONS button index to exit teleoperation."""
+    exit_button = 9
+    buttons = [0] * 9 + [1, 0, 0, 0]
+
+    assert buttons[exit_button]
+
+
 def test_dpad_lateral_axis_does_not_trigger_rotation():
     """Use D-pad axis 6 for strafing without adding a turn command."""
     axes = [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0]

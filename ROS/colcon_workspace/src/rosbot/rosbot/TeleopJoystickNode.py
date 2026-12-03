@@ -24,6 +24,7 @@ class TeleopJoystickNode(Node):
         self.declare_parameter('alternate_turn_axis', -1)
         self.declare_parameter('stop_button', 10)
         self.declare_parameter('alternate_stop_button', 1)
+        self.declare_parameter('exit_button', 9)
         self.linear_speed = float(self.get_parameter('linear_speed').value)
         self.angular_speed = float(self.get_parameter('angular_speed').value)
         self.forward_axes = (
@@ -42,6 +43,9 @@ class TeleopJoystickNode(Node):
             int(self.get_parameter('stop_button').value),
             int(self.get_parameter('alternate_stop_button').value),
         )
+        self.exit_button = int(self.get_parameter('exit_button').value)
+        self.exit_requested = False
+        self.exit_timer = None
         self.publisher = self.create_publisher(
             Twist, 'joystick_cmd_vel', 10)
         self.stop_publisher = self.create_publisher(
@@ -68,8 +72,31 @@ class TeleopJoystickNode(Node):
         """Return whether any configured button is pressed."""
         return any(0 <= index < len(buttons) and buttons[index] for index in indices)
 
+    @staticmethod
+    def _button_is_pressed(buttons, index):
+        """Return whether one configured button is pressed."""
+        return 0 <= index < len(buttons) and bool(buttons[index])
+
+    def shutdown_after_stop(self):
+        """Shut down after the stop command has had time to propagate."""
+        if self.exit_timer is not None:
+            self.exit_timer.cancel()
+        if self.context.ok():
+            rclpy.shutdown(context=self.context)
+
     def joy_callback(self, msg):
         """Publish a Twist command for the latest joystick message."""
+        if self._button_is_pressed(msg.buttons, self.exit_button):
+            if not self.exit_requested:
+                self.exit_requested = True
+                self.stop_publisher.publish(Bool(data=True))
+                self.get_logger().info(
+                    'OPTIONS pressed; stopping the robot and exiting '
+                    'teleoperation')
+                self.exit_timer = self.create_timer(
+                    0.2, self.shutdown_after_stop)
+            return
+
         stop_pressed = self._button_pressed(msg.buttons, self.stop_buttons)
         if stop_pressed:
             self.stop_publisher.publish(Bool(data=True))
