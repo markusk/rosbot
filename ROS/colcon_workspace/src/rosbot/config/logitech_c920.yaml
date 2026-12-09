@@ -1,0 +1,15 @@
+/**:
+  ros__parameters:
+    # V4L2 device reported for the Logitech HD Pro Webcam C920.
+    # Verify with: v4l2-ctl --list-devices
+    video_device: /dev/video0
+
+    # Verified USB webcam mode requested for the robot.
+    image_size: [640, 480]
+    time_per_frame: [1, 30]
+    pixel_format: YUYV
+    # Match the native YUYV input encoding to avoid YUYV-to-RGB conversion.
+    output_encoding: yuv422_yuy2
+
+    # Leave empty until a calibration file has been generated for this camera.
+    camera_info_url: ''

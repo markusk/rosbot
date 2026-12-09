@@ -7,7 +7,7 @@ ROS 2 control software for a four-wheel omniwheel robot running on a Raspberry P
 - ROS 2 Jazzy on Ubuntu. For Raspberry Pi installation, see the [ROS 2 Raspberry Pi installation guide](https://docs.ros.org/en/jazzy/How-To-Guides/Installing-on-Raspberry-Pi.html).
 - `colcon` and `rosdep`.
 - On the robot: gpiozero for GPIO control and `python3-evdev` for keyboard teleoperation with key-release detection.
-- Optional devices: a Linux-compatible gamepad, a libcamera-supported Raspberry Pi camera with `camera_ros`, and/or a Hokuyo URG-LX04-UG01 with `urg_node`.
+- Optional devices: a Linux-compatible gamepad, a Logitech C920 USB camera with `v4l2_camera` (auto-detected by the standard launch), an optional Raspberry Pi camera with `camera_ros`, and/or a Hokuyo URG-LX04-UG01 with `urg_node`.
 
 ## One-time setup
 
@@ -72,10 +72,11 @@ On any host whose name is not `rosbot`, the motor node does not access GPIO and 
 ### 4. Optional device setup
 
 - **Joystick:** Connect a supported gamepad to Linux. To diagnose the Linux device, install the `joystick` package (`sudo apt-get install joystick`) and run `jstest --normal /dev/input/js0`. The ROS `joy` driver is installed through `rosdep`.
-- **Camera:** Connect a camera supported by the Pi's libcamera version. The `camera_ros` driver is installed through `rosdep`.
+- **Logitech C920 USB camera:** Connect the webcam. On hostname `rosbot`, the standard launch checks for the configured V4L2 device and starts `v4l2_camera` when present. Defaults are `/dev/video0`, 640x480 at 30 FPS, using native YUYV. If the C920 is connected under another path, update `video_device` in `ROS/colcon_workspace/src/rosbot/config/logitech_c920.yaml`. The stream is uncalibrated until you create and configure a camera calibration file.
+- **Raspberry Pi camera (optional):** For a libcamera-supported module, enable the separate `camera_ros` node with `camera_enabled:=true`.
 - **Hokuyo laser:** Connect the URG-LX04-UG01 over USB. Confirm its serial device and supported baud rate on the robot; prefer a stable path under `/dev/serial/by-id/` when available.
 
-Camera and laser launches are restricted to the host whose name is exactly `rosbot`. Their physical operation has not been verified; the scanner's base-to-laser transform must also be measured before use for navigation.
+USB camera auto-detection, the optional Raspberry Pi camera, and the Hokuyo laser launch are restricted to the host whose name is exactly `rosbot`. The Logitech C920 has been manually verified at 640x480; its new automatic launch configuration should be tested on the robot. The Hokuyo's physical operation and base-to-laser transform still need verification before navigation use.
 
 ## Start the robot later
 
@@ -97,7 +98,7 @@ If the repository is in a different location, replace `~/rosbot` with its path.
 ros2 launch rosbot rosbot_launch.py
 ```
 
-This starts the motor controller, command arbitrator, and keyboard teleoperation. The keyboard node reads Linux input events and requires access to the configured keyboard device; an interactive terminal is not needed for keyboard input. Hold a movement key to drive and release it to stop; press `ESC` on the keyboard or `Ctrl+C` in the launch terminal to stop all launched nodes. On the robot, make the first movement tests with the wheels raised and at low speed; the software watchdog is not a physical emergency stop.
+This starts the motor controller, command arbitrator, keyboard teleoperation, and—when the configured C920 device is present on the robot—the USB camera. The keyboard node reads Linux input events and requires access to the configured keyboard device; an interactive terminal is not needed for keyboard input. Hold a movement key to drive and release it to stop; press `ESC` on the keyboard or `Ctrl+C` in the launch terminal to stop all launched nodes. On the robot, make the first movement tests with the wheels raised and at low speed; the software watchdog is not a physical emergency stop.
 
 ### Start with optional devices
 
@@ -106,9 +107,12 @@ Add launch arguments to the same command when you want to use an optional device
 ```bash
 ros2 launch rosbot rosbot_launch.py joystick_enabled:=true joy_device_id:=0
 ros2 launch rosbot rosbot_launch.py keyboard_enabled:=false joystick_enabled:=true joy_device_id:=0
+ros2 launch rosbot rosbot_launch.py usb_camera_enabled:=false
 ros2 launch rosbot rosbot_launch.py camera_enabled:=true
 ros2 launch rosbot rosbot_launch.py laser_enabled:=true
 ```
+
+The Logitech C920 USB camera starts automatically when its configured device (default `/dev/video0`) is present on the robot. It requests 640x480 at 30 FPS, using native YUYV; disable it with `usb_camera_enabled:=false`. The older Raspberry Pi camera node remains independently opt-in with `camera_enabled:=true`.
 
 The laser defaults to `/dev/ttyACM0`, baud `115200`, and frame `laser`. Override the serial settings if needed:
 

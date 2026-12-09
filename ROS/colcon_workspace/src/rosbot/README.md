@@ -10,17 +10,22 @@ The active ROS 2 package provides keyboard and optional joystick teleoperation, 
 
 Motor GPIO access remains restricted to the host whose hostname is exactly `rosbot`; other hosts use simulation/no hardware access. The joystick device node is for Linux with a connected gamepad. On a Mac, publish test velocity commands to `/keyboard_cmd_vel` or `/joystick_cmd_vel`; do not enable the Linux joystick device node without a supported Linux device.
 
-## Raspberry Pi camera
+## USB camera: Logitech HD Pro Webcam C920
 
-ROS 2 supports the Raspberry Pi camera through the external `camera_ros` driver for libcamera-supported devices. It publishes `sensor_msgs/msg/Image` and `sensor_msgs/msg/CameraInfo`; this project does not contain a custom camera implementation. The actual camera module and Raspberry Pi OS/libcamera compatibility are not yet known and must be checked on the robot.
+The standard launch automatically checks for the configured Logitech C920 V4L2 device on hostname `rosbot`. If the device exists, it starts the external `v4l2_camera` driver; if not, launch continues without the camera. USB camera startup is enabled by default and can be disabled with `usb_camera_enabled:=false`.
 
-The main launch includes the camera node only on hostname `rosbot`, and it is disabled by default. Install the `camera_ros` ROS package and enable it with:
+The package template `config/logitech_c920.yaml` requests `/dev/video0`, `640x480` at `30 FPS` (`time_per_frame: [1, 30]`), native `YUYV` capture, and `yuv422_yuy2` ROS image encoding. The native encoding avoids the YUYV-to-RGB conversion warning and extra conversion work. The camera previously reported `/dev/video0` as the C920 device; verify this after reconnecting or changing USB ports:
 
 ```bash
-ros2 launch rosbot rosbot_launch.py camera_enabled:=true
+v4l2-ctl --list-devices
+v4l2-ctl --list-formats-ext -d /dev/video0
 ```
 
-The driver selects its default camera and stream settings when no camera parameters are supplied. View the stream with a ROS image viewer, for example `ros2 run image_view image_view --ros-args --remap image:=/camera/image_raw`. Camera calibration and exact topic names should be verified on the installed driver before using images for geometry or navigation.
+If the camera appears at a different device path, edit `video_device` in `config/logitech_c920.yaml` or provide another file with `usb_camera_config:=/path/to/camera.yaml`. This file is read when launch starts.
+
+The calibration URL is explicitly empty for now, which prevents the driver from searching for a nonexistent default calibration file. `/camera_info` is therefore uncalibrated; calibrate the C920 before using its images for measurements, geometry, or navigation. The driver may still warn about V4L2 controls that it cannot read or does not support (for example, the grouped `Camera Controls` field). Those warnings are separate from image capture if the stream starts successfully. Verify operation with `ros2 topic hz /image_raw` and view the image with `ros2 run rqt_image_view rqt_image_view`.
+
+The older Raspberry Pi camera option through `camera_ros` remains available separately with `camera_enabled:=true`; it is not required for the USB C920.
 
 ## Hokuyo URG-LX04-UG01
 
@@ -66,6 +71,8 @@ ros2 launch rosbot rosbot_launch.py cmd_vel_timeout:=0.75
 ```
 
 This watchdog is a software fallback, not a replacement for a physical emergency stop.
+
+The controller nodes are protected by the configured watchdog. If keyboard or gamepad messages stop, the motor node stops the motors after `cmd_vel_timeout` (0.5 seconds by default).
 
 ### 2. TeleopKeyboardNode
 
